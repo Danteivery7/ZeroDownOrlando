@@ -26,7 +26,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
-type RouteId = "home" | "funding" | "homes" | "agents" | "apply";
+type RouteId = "home" | "funding" | "calculator" | "homes" | "agents" | "apply";
 
 type Benefit = {
   title: string;
@@ -53,7 +53,7 @@ const MAX_FILE_BYTES = 9 * 1024 * 1024;
 
 const getRoute = (): RouteId => {
   const route = window.location.hash.replace(/^#\/?/, "").split("?")[0] as RouteId;
-  if (["funding", "homes", "agents", "apply"].includes(route)) return route;
+  if (["funding", "calculator", "homes", "agents", "apply"].includes(route)) return route;
   return "home";
 };
 
@@ -303,6 +303,7 @@ const App = () => {
 
   const page = useMemo(() => {
     if (route === "funding") return <FundingPage />;
+    if (route === "calculator") return <CalculatorPage />;
     if (route === "homes") return <HomesPage />;
     if (route === "agents") return <AgentsPage />;
     if (route === "apply") return <ApplyPage />;
@@ -331,6 +332,7 @@ const Header = ({
   const links: Array<{ route: RouteId; label: string }> = [
     { route: "home", label: "Home" },
     { route: "funding", label: "Funding" },
+    { route: "calculator", label: "Calculator" },
     { route: "homes", label: "Zero Down Homes" },
     { route: "agents", label: "Agents" },
   ];
@@ -393,7 +395,7 @@ const HomePage = () => (
 
     <section className="section paper">
       <div className="container">
-        <SectionHead eyebrow="Start small or start big" title="Two ways into ownership" lede="No barrier to entry. Come in light, or use the funding and zero-down home plan to move at scale." />
+        <SectionHead eyebrow="Start small or start big" title="Three ways into ownership" lede="No barrier to entry. Come in light, run the numbers, or use the funding and zero-down home plan to move at scale." />
         <div className="split-cards">
           <FeatureCard
             icon={Home}
@@ -408,6 +410,13 @@ const HomePage = () => (
             body="Submit a funding package for unsecured capital options, including term loans and business credit card programs that can support real estate moves."
             cta="Apply for Funding"
             href="#/funding"
+          />
+          <FeatureCard
+            icon={Calculator}
+            title="Run the E-Estate calculator"
+            body="Use the Active-Phase Income Planner to estimate starting capital, monthly contributions, reinvestment strategy, and projected income milestones."
+            cta="Open Calculator"
+            href="#/calculator"
           />
         </div>
       </div>
@@ -490,7 +499,7 @@ const FundingPage = () => (
       primary="Apply for Funding"
       primaryHref="#/apply"
       secondary="Run the Calculator"
-      secondaryHref="#calculator"
+      secondaryHref="#/calculator"
     />
     <section className="section paper">
       <div className="container">
@@ -501,6 +510,21 @@ const FundingPage = () => (
     <StepsSection />
     <CalculatorSection />
     <FundingFormSection />
+  </main>
+);
+
+const CalculatorPage = () => (
+  <main>
+    <PageHero
+      eyebrow="E-Estate Calculator"
+      title="Estimate your active income potential."
+      body="This is the E-Estate Active-Phase Income Planner, embedded clearly inside ZeroDownOrlando and available to open full-screen whenever you want."
+      primary="Open Full Calculator"
+      primaryHref={CALCULATOR_LINK}
+      secondary="Apply for Funding"
+      secondaryHref="#/apply"
+    />
+    <CalculatorSection standalone />
   </main>
 );
 
@@ -697,10 +721,10 @@ const PageHero = ({
       <h1>{title}</h1>
       <p>{body}</p>
       <div className="hero-actions">
-        <a className="btn btn-gold" href={primaryHref}>
+        <a className="btn btn-gold" href={primaryHref} target={primaryHref.startsWith("http") ? "_blank" : undefined} rel={primaryHref.startsWith("http") ? "noreferrer" : undefined}>
           {primary}
         </a>
-        <a className="btn btn-ghost" href={secondaryHref}>
+        <a className="btn btn-ghost" href={secondaryHref} target={secondaryHref.startsWith("http") ? "_blank" : undefined} rel={secondaryHref.startsWith("http") ? "noreferrer" : undefined}>
           {secondary}
         </a>
       </div>
@@ -770,24 +794,58 @@ const StepsSection = () => (
   </section>
 );
 
-const CalculatorSection = () => (
-  <section className="section paper-deep" id="calculator">
+const CalculatorSection = ({ standalone = false }: { standalone?: boolean }) => (
+  <section className={standalone ? "section paper-deep calculator-section standalone" : "section paper-deep calculator-section"} id="calculator">
     <div className="container">
       <SectionHead
         eyebrow="Run The Numbers"
-        title="Estimate your earnings"
-        lede="See what funded capital could generate through the E-Estate active-income strategy. These are educational estimates, not guarantees."
+        title="E-Estate Active-Phase Income Planner"
+        lede="Estimate starting capital, monthly contributions, target active income, reinvestment strategy, next-month income, and milestone timing. These are educational estimates, not guarantees."
         dark
       />
+      <div className="calculator-intro-grid">
+        <article>
+          <Calculator size={26} />
+          <h3>Inputs you can test</h3>
+          <p>Starting amount, monthly contribution, target monthly income, assumption profile, and reinvestment strategy.</p>
+        </article>
+        <article>
+          <BadgeDollarSign size={26} />
+          <h3>What it projects</h3>
+          <p>Milestones by month, active income, next-month preview income, active lots, and a suggested buy plan.</p>
+        </article>
+        <article>
+          <ShieldCheck size={26} />
+          <h3>Important context</h3>
+          <p>Goal checks are based on active income only, using planner assumptions and heuristics for educational planning.</p>
+        </article>
+      </div>
       <div className="iframe-shell calculator-shell">
+        <div className="calculator-topbar">
+          <span>E-Estate Active-Phase Income Planner</span>
+          <a href={CALCULATOR_LINK} target="_blank" rel="noreferrer">
+            Open full site
+            <ArrowRight size={15} />
+          </a>
+        </div>
         <iframe src={CALCULATOR_LINK} title="E-Estate Income Planner" loading="lazy" />
       </div>
+      <a className="calculator-mobile-card" href={CALCULATOR_LINK} target="_blank" rel="noreferrer">
+        <span className="calculator-mobile-icon">
+          <Calculator size={26} />
+        </span>
+        <span>
+          <strong>Open the E-Estate Income Planner</strong>
+          <small>Full-screen calculator optimized for your phone</small>
+        </span>
+        <ArrowRight size={20} />
+      </a>
       <div className="hero-actions centered">
         <a className="btn btn-gold" href={E_ESTATE_LINK} target="_blank" rel="noreferrer">
           Join E-Estate
         </a>
         <a className="btn btn-ghost" href={CALCULATOR_LINK} target="_blank" rel="noreferrer">
-          Open Calculator
+          Open Calculator Full Screen
         </a>
       </div>
     </div>
